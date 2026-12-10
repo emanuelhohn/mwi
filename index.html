@@ -1,1 +1,1036 @@
-asdf
+<!DOCTYPE html>
+<html lang="de-CH" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data: https://*.wikimedia.org https://*.wikipedia.org; connect-src 'self' https://*.wikimedia.org https://*.wikipedia.org; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f0d0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Konzerte">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Konzert-Tracker</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preload" href="bebas-neue.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face { font-family: "Bebas Neue"; src: url(bebas-neue.woff2) format("woff2"); font-display: swap; }
+:root {
+  --bg: #0f0d0c; --card: #1b1816; --card2: #262220; --line: #37312d; --ink: #f7f2ed; --muted: #a89f97;
+  --accent: #FF6B35; --accent-ink: #FF8456; --on-accent: #190d07; --mark: #E9592A; --mark2: #3987e5;
+  --danger: #ff7a72; --bar: rgba(15,13,12,.92);
+  --title: "Bebas Neue", Impact, "DIN Condensed", "Avenir Next Condensed", sans-serif;
+  --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px);
+  --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px);
+  color-scheme: dark;
+}
+:root[data-theme=light] {
+  --bg: #f4f0ea; --card: #fff; --card2: #ebe5dd; --line: #d9d0c5; --ink: #1b1613; --muted: #6b6159;
+  --accent-ink: #b8400f; --mark: #E4551F; --mark2: #2a78d6; --danger: #b3261e; --bar: rgba(244,240,234,.94);
+  color-scheme: light;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; min-height: 100dvh; overflow-x: hidden; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; border: 0; background: none; padding: 0; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3, .t { font-family: var(--title); font-weight: 400; text-transform: uppercase; line-height: 1; letter-spacing: .02em; margin: 0; }
+svg.i { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+[hidden] { display: none !important; }
+
+header.top { position: sticky; top: 0; z-index: 10; background: var(--bar); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); padding: calc(var(--st) + 10px) calc(var(--sr) + 16px) 10px calc(var(--sl) + 16px); }
+header.top > div { max-width: 1080px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+header.top h1 { font-size: 34px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+main { max-width: 1112px; margin: auto; padding: 4px calc(var(--sr) + 16px) calc(var(--sb) + 150px) calc(var(--sl) + 16px); }
+main.bleed { padding-bottom: calc(var(--sb) + 110px); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 12px; background: var(--card2); font-weight: 600; text-align: center; }
+.btn.pri { background: var(--accent); color: var(--on-accent); }
+.btn.danger { color: var(--danger); }
+.btn.full { width: 100%; }
+.btn svg.i { width: 20px; height: 20px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.icon { width: 44px; height: 44px; display: inline-grid; place-items: center; border-radius: 12px; flex: none; }
+
+nav.tabs { position: fixed; z-index: 20; left: 0; right: 0; bottom: 0; background: var(--bar); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); border-top: 1px solid var(--line); padding-bottom: var(--sb); }
+nav.tabs > div { max-width: 560px; margin: auto; display: grid; grid-template-columns: repeat(3, 1fr); }
+nav.tabs a { display: grid; justify-items: center; gap: 2px; padding: 8px 0 7px; font-size: 12px; font-weight: 600; color: var(--muted); }
+nav.tabs a[aria-current] { color: var(--accent-ink); }
+.fab { position: fixed; z-index: 21; right: max(calc(var(--sr) + 18px), calc((100vw - 1080px) / 2)); bottom: calc(var(--sb) + 76px); width: 62px; height: 62px; border-radius: 50%; background: var(--accent); color: var(--on-accent); display: grid; place-items: center; box-shadow: 0 6px 22px rgba(0,0,0,.45); }
+.fab svg.i { width: 30px; height: 30px; stroke-width: 2.6; }
+
+.note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; margin: 8px 0 14px; font-size: 15px; }
+.note.warn { border-color: var(--accent); }
+.note p { margin: 0; flex: 1 1 160px; }
+.note .btn { min-height: 44px; padding: 6px 14px; font-size: 15px; }
+
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 4px 0 14px; }
+.tile { background: var(--card); border-radius: 14px; padding: 14px 6px 11px; text-align: center; color: var(--muted); font-size: 13px; min-width: 0; }
+.tile b { display: block; font: 400 38px/1 var(--title); color: var(--ink); margin-bottom: 3px; }
+.tile.more { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.tile.more svg { display: block; margin: 1px auto 5px; width: 34px; height: 34px; }
+.search { position: relative; }
+.search svg { position: absolute; left: 14px; top: 13px; color: var(--muted); width: 22px; height: 22px; }
+.search input { padding-left: 46px; }
+input, select, textarea { width: 100%; min-height: 48px; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; font-size: 16px; -webkit-appearance: none; appearance: none; }
+input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); outline-offset: -1px; }
+input::placeholder, textarea::placeholder { color: var(--muted); opacity: 1; }
+input[type=date] { text-align: left; min-width: 0; }
+input::-webkit-date-and-time-value { text-align: left; }
+input[type=search]::-webkit-search-cancel-button { -webkit-appearance: auto; }
+select { background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%; background-size: 5px 5px; background-repeat: no-repeat; padding-right: 32px; }
+textarea { min-height: 110px; resize: vertical; }
+
+.sec { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 12px; min-height: 44px; }
+.sec h2 { font-size: 28px; }
+.year { display: flex; align-items: baseline; gap: 10px; margin: 24px 0 10px; }
+.year h3 { font-size: 32px; color: var(--accent-ink); }
+.year span { color: var(--muted); font-size: 14px; }
+.seg { display: flex; background: var(--card); border-radius: 12px; padding: 2px; }
+.seg button { width: 44px; height: 40px; display: grid; place-items: center; border-radius: 10px; color: var(--muted); }
+.seg button[aria-pressed=true] { background: var(--card2); color: var(--accent-ink); }
+.seg.txt button { flex: 1; width: auto; padding: 0 12px; font-weight: 600; font-size: 15px; }
+
+.pic { position: relative; overflow: hidden; background: var(--card2); }
+.pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.ini { position: absolute; inset: 0; display: grid; place-items: center; font: 400 64px/1 var(--title); color: rgba(255,255,255,.88); }
+.rail { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; margin: 0 -16px; padding: 2px 16px 6px; scroll-padding: 16px; scrollbar-width: none; }
+.rail::-webkit-scrollbar { display: none; }
+.rail .card { flex: 0 0 min(74vw, 320px); scroll-snap-align: start; }
+.rail .card .pic { height: 340px; }
+.rail .card h3 { font-size: 40px; }
+.card { display: block; border-radius: 18px; overflow: hidden; position: relative; color: #fff; }
+.card .pic { height: 230px; }
+.card .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,5,4,.93) 0%, rgba(8,5,4,.62) 34%, rgba(8,5,4,0) 70%); }
+.card .txt { position: absolute; left: 16px; right: 16px; bottom: 14px; }
+.card h3 { font-size: 34px; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.card p { margin: 5px 0 0; font-size: 15px; color: #ece5df; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.card .date { position: absolute; top: 12px; left: 12px; }
+.pill { display: inline-block; font-size: 13px; font-weight: 600; padding: 4px 10px; border-radius: 99px; background: rgba(10,7,6,.78); color: #fff; }
+.pill.ex { background: var(--card2); color: var(--muted); }
+.pill.plan { background: var(--accent); color: var(--on-accent); }
+.card .flags { position: absolute; top: 12px; right: 12px; }
+.grid { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 310px), 1fr)); }
+.rows { display: grid; gap: 8px; }
+.row { display: flex; align-items: center; gap: 14px; background: var(--card); border-radius: 14px; padding: 10px; min-width: 0; }
+.row .pic { width: 64px; height: 64px; border-radius: 10px; flex: none; }
+.row .ini { font-size: 26px; }
+.row > div:nth-child(2) { min-width: 0; flex: 1; }
+.row h3 { font-size: 24px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding-top: 2px; }
+.row p { margin: 2px 0 0; font-size: 14px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.row .r { text-align: right; font-size: 14px; color: var(--muted); flex: none; padding-right: 4px; }
+.stars { color: var(--accent-ink); letter-spacing: 1px; white-space: nowrap; }
+.card .stars { color: #ff8f63; }
+.empty { text-align: center; padding: 60px 10px; }
+.empty h2 { font-size: 44px; margin-bottom: 10px; }
+.empty p { color: var(--muted); max-width: 380px; margin: 0 auto 20px; }
+.empty .btn { margin: 4px; }
+
+.hero { margin: 0 -16px; }
+.hero .pic { height: min(62vh, 460px); }
+.hero .pic::after { content: ""; position: absolute; inset: 0; background: linear-gradient(to top, var(--bg) 1%, transparent 45%); }
+.hero .ini { font-size: 130px; }
+.dt { margin-top: -54px; position: relative; max-width: 720px; margin-inline: auto; }
+.dt h1 { font-size: clamp(50px, 14vw, 84px); overflow-wrap: anywhere; line-height: .92; }
+.dt .nth { color: var(--accent-ink); font-weight: 600; margin: 10px 0 16px; }
+dl { margin: 0; background: var(--card); border-radius: 16px; padding: 4px 16px; }
+dl > div { display: flex; gap: 16px; justify-content: space-between; padding: 13px 0; border-bottom: 1px solid var(--line); }
+dl > div:last-child { border: 0; }
+dt { color: var(--muted); flex: none; }
+dd { margin: 0; text-align: right; overflow-wrap: anywhere; min-width: 0; font-weight: 500; }
+.box { background: var(--card); border-radius: 16px; padding: 16px; margin-top: 12px; }
+.box h2 { font-size: 24px; margin-bottom: 12px; }
+.pre { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+.actions { display: flex; gap: 10px; margin: 18px 0; }
+.actions .btn { flex: 1; }
+.fine { color: var(--muted); font-size: 14px; }
+.fine a, .link { color: var(--accent-ink); text-decoration: underline; }
+
+.form { max-width: 620px; margin: auto; }
+.f { margin-bottom: 16px; }
+.f > label, .lab { display: block; font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.two.price { grid-template-columns: 1fr 108px; }
+.two > * { min-width: 0; }
+.err { color: var(--danger); font-size: 15px; margin: 6px 0 0; }
+.rate { display: flex; gap: 2px; align-items: center; }
+.rate button { font-size: 34px; width: 48px; height: 48px; color: var(--line); line-height: 1; }
+.rate button.on { color: var(--accent); }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { min-height: 44px; padding: 6px 14px; border-radius: 99px; background: var(--card2); font-size: 15px; font-weight: 500; display: inline-flex; align-items: center; gap: 8px; }
+.chip.on { background: var(--accent); color: var(--on-accent); font-weight: 600; }
+.chips + input { margin-top: 8px; }
+input + .chips { margin-top: 8px; }
+.chips:empty { display: none; }
+.prev { height: 210px; border-radius: 16px; margin-bottom: 10px; }
+.sug { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+.sug button { text-align: left; font-size: 13px; line-height: 1.3; min-width: 0; }
+.sug .pic { height: 100px; border-radius: 12px; margin-bottom: 4px; }
+.sug b { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.sug span { color: var(--muted); }
+.savebar { position: sticky; bottom: 0; background: var(--bg); padding: 12px 0 calc(var(--sb) + 14px); display: flex; gap: 10px; }
+.savebar .btn { flex: 1; min-height: 50px; } .savebar .pri { flex: 2; }
+
+.filter { display: flex; gap: 8px; overflow-x: auto; margin: 0 -16px 14px; padding: 2px 16px; scrollbar-width: none; }
+.filter::-webkit-scrollbar { display: none; }
+.filter .chip { flex: none; }
+.kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.kpi { background: var(--card); border-radius: 16px; padding: 16px; min-width: 0; }
+.kpi b { display: block; font: 400 40px/1 var(--title); overflow-wrap: anywhere; }
+.kpi b small { font-size: 21px; color: var(--muted); }
+.kpi span { color: var(--muted); font-size: 14px; }
+.kpi.main { background: var(--accent); color: var(--on-accent); }
+.kpi.main span { color: inherit; font-weight: 600; }
+.sgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr)); gap: 12px; margin-top: 12px; align-items: start; }
+.sgrid .box { margin: 0; min-width: 0; }
+.cols { display: flex; align-items: flex-end; gap: 4px; height: 190px; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; }
+.col { flex: 1 0 25px; max-width: 64px; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; font-size: 12px; color: var(--muted); border-radius: 6px; cursor: default; }
+.col .v { color: var(--ink); font-weight: 600; white-space: nowrap; }
+.col .bar { width: min(100%, 24px); display: flex; flex-direction: column; justify-content: flex-end; gap: 2px; flex: none; margin-top: 3px; }
+.col .bar i { display: block; background: var(--mark); min-height: 2px; }
+.col .bar i:first-child { border-radius: 4px 4px 0 0; }
+.col .bar i.b { background: var(--mark2); }
+.col.dim .bar { opacity: .35; }
+.col .l { border-top: 1px solid var(--line); width: calc(100% + 4px); text-align: center; padding-top: 5px; margin-top: 0; white-space: nowrap; }
+.col:hover .bar, .hb:hover .track { filter: brightness(1.15); }
+.leg { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 14px; color: var(--muted); margin-bottom: 10px; }
+.leg i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 6px; background: var(--mark); }
+.leg i.b { background: var(--mark2); }
+.hb { display: grid; grid-template-columns: 34px 1fr auto; gap: 2px 8px; align-items: center; padding: 7px 0; }
+.hb .n { font: 400 22px/1 var(--title); color: var(--muted); grid-row: span 2; }
+.hb .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 500; }
+.hb .x { font-weight: 700; }
+.hb .track { grid-column: 2 / 4; height: 5px; }
+.hb .track i { display: block; height: 100%; border-radius: 0 4px 4px 0; background: var(--mark); }
+.hb.rt { grid-template-columns: 84px 1fr 34px; } .hb.rt .track { grid-column: 2; height: 14px; } .hb.rt .x { text-align: right; }
+.rec { display: flex; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+.rec:last-child { border: 0; }
+.rec span { color: var(--muted); flex: none; max-width: 44%; }
+.rec div { text-align: right; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+.rec small { display: block; font-weight: 400; color: var(--muted); font-size: 14px; }
+.prog { height: 10px; border-radius: 5px; background: var(--card2); overflow: hidden; margin: 6px 0 12px; } .prog i { display: block; height: 100%; background: var(--mark); }
+details summary { cursor: pointer; color: var(--muted); font-size: 14px; padding: 10px 0 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; margin-top: 8px; }
+th, td { text-align: left; padding: 6px 8px 6px 0; border-bottom: 1px solid var(--line); font-variant-numeric: tabular-nums; }
+#tip { position: fixed; z-index: 60; pointer-events: none; background: var(--ink); color: var(--bg); font-size: 14px; padding: 6px 10px; border-radius: 8px; max-width: 240px; white-space: pre-line; }
+
+.set { display: grid; gap: 12px; max-width: 620px; margin: auto; }
+.set .box { margin: 0; }
+.set p { margin: 0 0 12px; }
+.stack { display: grid; gap: 8px; }
+dialog { border: 0; border-radius: 20px; padding: 22px; background: var(--card); color: var(--ink); width: min(calc(100vw - 32px), 460px); max-height: calc(100dvh - 40px); overflow-y: auto; }
+dialog.wide { width: min(calc(100vw - 32px), 720px); }
+dialog::backdrop { background: rgba(0,0,0,.68); }
+dialog h2 { font-size: 32px; margin-bottom: 10px; }
+dialog p { margin: 0 0 14px; }
+dialog .stack { margin-top: 16px; }
+dialog .btn:not(.pri) { background: var(--card2); }
+.map { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+.map label { font-size: 14px; color: var(--muted); } .map select { color: var(--ink); margin-top: 3px; background-color: var(--card2); }
+.scroll { overflow-x: auto; }
+#toast { position: fixed; z-index: 70; left: 50%; bottom: calc(var(--sb) + 150px); transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 11px 18px; border-radius: 12px; font-weight: 600; font-size: 15px; max-width: calc(100vw - 40px); width: max-content; text-align: center; }
+@media (max-width: 400px) { .tile { font-size: 12px; } .tile b { font-size: 34px; } header.top h1 { font-size: 30px; } }
+@media (min-width: 800px) { .hero { margin: 0; } .hero .pic { border-radius: 20px; height: 480px; } .hero .pic img { object-position: 50% 25%; } }
+@media (prefers-reduced-motion: no-preference) { .card .pic img { transition: transform .4s; } @media (hover: hover) { .card:hover .pic img { transform: scale(1.04); } } }
+</style>
+<script>
+try { var t = localStorage.getItem('konzert-tracker-theme') || 'auto';
+  document.documentElement.dataset.theme = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t; } catch (e) {}
+</script>
+</head>
+<body>
+<header class="top"><div id="head"></div></header>
+<main id="app"></main>
+<a class="fab" id="fab" href="#/neu" aria-label="Konzert erfassen"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></a>
+<nav class="tabs" id="tabs" aria-label="Hauptnavigation"><div>
+  <a href="#/konzerte" data-tab="konzerte"><svg class="i" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>Konzerte</a>
+  <a href="#/statistik" data-tab="statistik"><svg class="i" viewBox="0 0 24 24"><path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/></svg>Statistik</a>
+  <a href="#/einstellungen" data-tab="einstellungen"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg>Einstellungen</a>
+</div></nav>
+<div id="tip" hidden></div>
+<div id="toast" role="status" hidden></div>
+<noscript>Diese App braucht JavaScript.</noscript>
+
+<script>
+'use strict';
+/* ---------- Helfer ---------- */
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const uid = () => crypto.randomUUID ? crypto.randomUUID() : Date.now().toString(36) + Math.random().toString(36).slice(2);
+const norm = s => String(s ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
+const pad = n => String(n).padStart(2, '0');
+const iso = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const today = () => iso(new Date());
+const toDate = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const validDate = s => /^(19|20)\d\d-\d\d-\d\d$/.test(s) && iso(toDate(s)) === s;
+const F = o => { const f = new Intl.DateTimeFormat('de-CH', o); return s => f.format(toDate(s)); };
+const fShort = F({ day: '2-digit', month: '2-digit', year: 'numeric' });
+const fMid = F({ day: 'numeric', month: 'short', year: 'numeric' });
+const fLong = F({ weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+const fMonth = F({ month: 'long', year: 'numeric' });
+const num = (n, d = 0) => n.toLocaleString('de-CH', { minimumFractionDigits: d, maximumFractionDigits: d });
+const money = (n, cur) => `${cur} ${num(n, Number.isInteger(n) ? 0 : 2)}`;
+const plural = (n, one, many) => `${num(n)} ${n === 1 ? one : many}`;
+const stamp = () => { const d = new Date(); return `${iso(d)}-${pad(d.getHours())}${pad(d.getMinutes())}`; };
+const starTxt = n => '★'.repeat(n) + '☆'.repeat(5 - n);
+const I = p => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`;
+const ICON = {
+  back: I('<path d="M15 5l-7 7 7 7"/>'), save: I('<path d="M12 15V3M7 8l5-5 5 5M4 14v6h16v-6"/>'),
+  grid: I('<rect x="4" y="4" width="16" height="7" rx="1.5"/><rect x="4" y="14" width="16" height="6" rx="1.5"/>'), list: I('<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>'),
+  search: I('<circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/>'), chart: I('<path d="M4 20V11M10 20V4M16 20v-7M22 20H2"/>')
+};
+let toastT;
+function toast(msg) { const t = $('#toast'); t.textContent = msg; t.hidden = false; clearTimeout(toastT); toastT = setTimeout(() => t.hidden = true, 3500); }
+
+function ask({ title, html = '', buttons = [], wide, init }) {
+  return new Promise(res => {
+    const d = document.createElement('dialog');
+    d.className = wide ? 'wide' : '';
+    d.setAttribute('aria-label', title);
+    d.innerHTML = `<h2>${esc(title)}</h2>${html}<div class="stack">${buttons.map((b, i) => `<button class="btn ${b.cls || ''}" data-b="${i}">${esc(b.label)}</button>`).join('')}</div>`;
+    const close = v => { d.close(); d.remove(); res(v); };
+    d.addEventListener('click', e => {
+      const b = e.target.closest('[data-b]');
+      if (b) { const def = buttons[b.dataset.b]; def.run ? def.run(close, d, b) : close(def.value ?? null); }
+      else if (e.target === d) { const r = d.getBoundingClientRect(); if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) close(null); }
+    });
+    d.addEventListener('close', () => close(null));
+    document.body.append(d);
+    init?.(d, close);
+    d.showModal();
+  });
+}
+const confirmDlg = (title, text, label, danger) => ask({ title, html: `<p>${esc(text)}</p>`, buttons: [{ label, value: true, cls: danger ? 'danger' : 'pri' }, { label: 'Abbrechen' }] });
+
+/* ---------- Datenbank ---------- */
+let db;
+const dbOpen = () => new Promise((res, rej) => {
+  const r = indexedDB.open('konzert-tracker', 1);
+  r.onupgradeneeded = () => { r.result.createObjectStore('concerts', { keyPath: 'id' }); r.result.createObjectStore('images', { keyPath: 'id' }); r.result.createObjectStore('meta', { keyPath: 'key' }); };
+  r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+});
+const rq = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error); });
+const all = s => rq(db.transaction(s).objectStore(s).getAll());
+const get = (s, k) => rq(db.transaction(s).objectStore(s).get(k));
+const tx = (stores, fn) => new Promise((res, rej) => {
+  const t = db.transaction(stores, 'readwrite');
+  t.oncomplete = () => res(); t.onerror = t.onabort = () => rej(t.error || new Error('Speichern abgebrochen'));
+  fn(s => t.objectStore(s));
+});
+const bc = 'BroadcastChannel' in window ? new BroadcastChannel('konzert-tracker') : null;
+const changed = () => bc?.postMessage(1);
+
+const S = { concerts: [], meta: {}, q: '', year: 'alle' };
+const DEF = { theme: 'auto', view: 'kacheln', backupDays: 14, lastBackup: 0, seeded: false };
+const pref = k => S.meta[k] ?? DEF[k];
+async function setPref(k, v) { S.meta[k] = v; await tx(['meta'], s => s('meta').put({ key: k, value: v })); changed(); }
+const sortC = () => S.concerts.sort((a, b) => b.date.localeCompare(a.date) || (b.created || 0) - (a.created || 0));
+async function load() {
+  S.concerts = await all('concerts'); sortC();
+  S.meta = Object.fromEntries((await all('meta')).map(m => [m.key, m.value]));
+}
+const past = () => S.concerts.filter(c => c.date <= today());
+const byId = id => S.concerts.find(c => c.id === id);
+
+async function saveConcert(c, image) {
+  await tx(['concerts', 'images'], s => { if (image) s('images').put(image); s('concerts').put(c); });
+  const i = S.concerts.findIndex(x => x.id === c.id);
+  i < 0 ? S.concerts.push(c) : S.concerts[i] = c;
+  sortC(); await pruneImages(); changed();
+}
+async function removeConcerts(ids) {
+  await tx(['concerts'], s => ids.forEach(id => s('concerts').delete(id)));
+  S.concerts = S.concerts.filter(c => !ids.includes(c.id));
+  await pruneImages(); changed();
+}
+// Bilder, die kein Konzert mehr verwendet, entfernen. Liest die Konzerte in derselben Transaktion.
+const pruneImages = () => tx(['concerts', 'images'], s => {
+  const a = s('concerts').getAll();
+  a.onsuccess = () => {
+    const used = new Set(a.result.map(c => c.imageId).filter(Boolean));
+    const k = s('images').getAllKeys();
+    k.onsuccess = () => k.result.filter(id => !used.has(id)).forEach(id => { s('images').delete(id); dropUrl(id); });
+  };
+});
+
+/* ---------- Bilder ---------- */
+const urls = new Map();
+const dropUrl = id => { if (urls.has(id)) { URL.revokeObjectURL(urls.get(id)); urls.delete(id); } };
+async function imgUrl(id) {
+  if (urls.has(id)) return urls.get(id);
+  const r = await get('images', id);
+  if (!r?.blob) return null;
+  if (!urls.has(id)) urls.set(id, URL.createObjectURL(r.blob));
+  return urls.get(id);
+}
+const io = new IntersectionObserver(es => es.forEach(async e => {
+  if (!e.isIntersecting) return;
+  io.unobserve(e.target);
+  const u = await imgUrl(e.target.dataset.img).catch(() => null);
+  if (u) { const im = new Image(); im.alt = ''; im.src = u; e.target.append(im); }
+}), { rootMargin: '400px' });
+const hydrate = el => $$('[data-img]', el).forEach(x => io.observe(x));
+function hue(s) { let h = 0; for (const ch of norm(s)) h = (h * 31 + ch.codePointAt(0)) >>> 0; return h % 360; }
+function initials(b) { const w = b.replace(/[^\p{L}\p{N} ]/gu, ' ').trim().split(/\s+/).filter(Boolean); return (w.length > 1 ? w[0][0] + w[1][0] : (w[0] || b).slice(0, 2)).toUpperCase(); }
+const pic = c => { const h = hue(c.band || '?'); return `<div class="pic"${c.imageId ? ` data-img="${esc(c.imageId)}"` : ''}><div class="ini" aria-hidden="true" style="background:linear-gradient(140deg,hsl(${h} 52% 38%),hsl(${(h + 40) % 360} 60% 17%))">${esc(initials(c.band || '?'))}</div></div>`; };
+
+async function shrink(blob) {
+  let src, w, h, url;
+  try { src = await createImageBitmap(blob, { imageOrientation: 'from-image' }); w = src.width; h = src.height; }
+  catch { url = URL.createObjectURL(blob); src = new Image(); src.src = url; try { await src.decode(); } catch { URL.revokeObjectURL(url); throw new Error('Bild nicht lesbar'); } w = src.naturalWidth; h = src.naturalHeight; }
+  const f = Math.min(1, 1200 / Math.max(w, h)), cv = document.createElement('canvas');
+  cv.width = Math.max(1, Math.round(w * f)); cv.height = Math.max(1, Math.round(h * f));
+  const x = cv.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.drawImage(src, 0, 0, cv.width, cv.height);
+  src.close?.(); if (url) URL.revokeObjectURL(url);
+  return new Promise((res, rej) => cv.toBlob(b => b ? res(b) : rej(new Error('Bild nicht lesbar')), 'image/jpeg', .84));
+}
+const wikiApi = async (host, p) => {
+  const r = await fetch(`https://${host}/w/api.php?` + new URLSearchParams({ action: 'query', format: 'json', formatversion: 2, origin: '*', ...p }));
+  if (!r.ok) throw new Error('Wikipedia ' + r.status);
+  return (await r.json()).query?.pages || [];
+};
+const MUSIC = /band\b|musik|music|sänger|singer|rapper|\brap\b|gruppe|\bgroup|\bduo\b|\btrio\b|rock|metal|punk|\bpop|\bdjs?\b|orchest|\bchor\b|komponist|composer|songwriter|gitarr|guitar|schlagzeug|drummer|hip.?hop|jazz|blues|techno|\bfolk/i;
+const NOMUSIC = /album|\bsong|\blied\b|\bsingle\b|tournee|\btour\b|\bfilm|roman\b|novel|diskogra|discogra|^liste|^list of|festival|magazin|soundtrack|rocket|genre|begriffsklärung|disambiguation/i;
+async function wikiSearch(band) {
+  const q = lang => wikiApi(lang + '.wikipedia.org', { generator: 'search', gsrsearch: band, gsrlimit: 10, prop: 'pageimages|description', piprop: 'thumbnail|name', pithumbsize: 960, pilicense: 'free' });
+  const rs = await Promise.allSettled([q('de'), q('en')]);
+  if (rs.every(r => r.status === 'rejected')) throw new Error('Wikipedia nicht erreichbar');
+  const seen = new Set();
+  return rs.flatMap(r => r.status === 'fulfilled' ? r.value : []).sort((a, b) => a.index - b.index)
+    .filter(p => p.thumbnail && !/\.svg$|logo/i.test(p.pageimage) && p.description && MUSIC.test(p.description) && !NOMUSIC.test(p.description))
+    .filter(p => !seen.has(p.pageimage) && seen.add(p.pageimage)).slice(0, 6)
+    .map(p => ({ title: p.title, desc: p.description, src: p.thumbnail.source, file: p.pageimage }));
+}
+async function wikiCredits(files) {
+  const out = {};
+  try {
+    for (const p of await wikiApi('commons.wikimedia.org', { prop: 'imageinfo', iiprop: 'url|extmetadata', iiextmetadatafilter: 'Artist|LicenseShortName', titles: files.map(f => 'File:' + f).join('|') })) {
+      const ii = p.imageinfo?.[0]; if (!ii) continue;
+      const plain = h => new DOMParser().parseFromString(h || '', 'text/html').body.textContent.trim().replace(/\s+/g, ' ').slice(0, 120);
+      const m = ii.extmetadata || {};
+      out[p.title.replace(/^File:/, '').replace(/ /g, '_')] = { credit: [plain(m.Artist?.value) || 'Unbekannt', plain(m.LicenseShortName?.value), 'Wikimedia Commons'].filter(Boolean).join(' · '), creditUrl: ii.descriptionurl };
+    }
+  } catch {}
+  return out;
+}
+async function wikiImage(src) {
+  const r = await fetch(src); if (!r.ok) throw new Error('Bild ' + r.status);
+  return shrink(await r.blob());
+}
+
+/* ---------- Beispieldaten (erfunden) ---------- */
+const WIKI = { 'Gotthard': 'Gotthard (band)', 'Ghost': 'Ghost (Swedish band)', 'Airbourne': 'Airbourne (band)', 'Krokus': 'Krokus (band)', 'Sabaton': 'Sabaton (band)', 'Iron Maiden': 'Bruce Dickinson', 'Volbeat': 'Michael Poulsen' };
+// Band | Datum | Location | Stadt | Festival | Vorband | Preis | Begleitung | Sterne | Notizen
+const SAMPLE = `Gotthard|2017-03-11|Hallenstadion|Zürich|||79|Marco|4|Das erste Konzert in der Sammlung.
+Airbourne|2017-10-27|Z7|Pratteln||The Wild!|52|Marco, Reto|5|So laut, dass am nächsten Tag noch alles gepfiffen hat.
+Volbeat|2018-06-14|Flugplatz|Interlaken|Greenfield||215|Marco, Nina|4|Festivalpass, gilt fürs ganze Wochenende.
+Billy Talent|2018-06-15|Flugplatz|Interlaken|Greenfield|||Marco, Nina|4|
+Sabaton|2018-06-16|Flugplatz|Interlaken|Greenfield|||Marco|3|Regen. Viel Regen.
+Eluveitie|2018-12-29|Z7|Pratteln|||48|Nina|5|
+Krokus|2019-04-05|Schüür|Luzern|||55|Reto|4|
+Metallica|2019-05-10|Letzigrund|Zürich||Ghost|138|Marco, Nina, Reto|5|Master of Puppets bei Sonnenuntergang!
+Iron Maiden|2019-07-04|Hallenstadion|Zürich|||115|Marco|5|
+Amon Amarth|2019-11-22|Komplex 457|Zürich||Arch Enemy|62|Reto|4|
+Powerwolf|2020-01-18|Z7|Pratteln|||50|Nina|4|
+Gotthard|2020-02-21|KKL|Luzern|||89|Nina|3|Unplugged, ungewohnt ruhig.
+Krokus|2021-09-18|Volkshaus|Zürich|||60|Marco, Reto|4|Endlich wieder live!
+Eluveitie|2021-11-06|Dynamo|Zürich|||46|Nina|4|
+Rival Sons|2022-04-08|X-TRA|Zürich|||49|Marco|5|Überraschung des Jahres.
+Die Toten Hosen|2022-06-30|Sittertobel|St. Gallen|OpenAir St. Gallen||229|Nina, Sandra|4|
+Foo Fighters|2022-07-01|Sittertobel|St. Gallen|OpenAir St. Gallen|||Nina, Sandra|5|
+Ghost|2022-10-14|Hallenstadion|Zürich|||85|Reto|4|
+Nightwish|2022-12-02|Hallenstadion|Zürich||Beast in Black|82|Nina|4|
+Airbourne|2023-03-17|Z7|Pratteln|||56|Marco, Reto|5|
+Iron Maiden|2023-05-27|Hallenstadion|Zürich|||125|Marco|4|
+Rammstein|2023-06-17|Stade de Suisse|Bern|||149|Marco, Nina, Reto|5|Die Hitze der Flammen spürt man bis in die letzte Reihe.
+Alice Cooper|2023-10-13|Z7|Pratteln|||72|Reto|4|
+Powerwolf|2024-02-16|Hallenstadion|Zürich||Lord of the Lost|76|Nina|4|
+Amon Amarth|2024-06-13|Flugplatz|Interlaken|Greenfield||239|Marco, Reto|5|Im Ruderboot auf dem Boden gesessen.
+Volbeat|2024-06-14|Flugplatz|Interlaken|Greenfield|||Marco, Reto|4|
+Billy Talent|2024-06-15|Flugplatz|Interlaken|Greenfield|||Marco|3|
+Eluveitie|2024-10-25|Komplex 457|Zürich|||54|Nina|5|
+Metallica|2024-11-30|Hallenstadion|Zürich|||159|Marco, Nina|5|
+Sabaton|2025-02-08|Hallenstadion|Zürich|||88|Marco, Reto|4|
+Foo Fighters|2025-06-21|Letzigrund|Zürich|||135|Nina, Sandra|5|
+Die Toten Hosen|2025-07-18|Gurten|Bern|Gurtenfestival||99|Sandra|4|
+Airbourne|2025-09-19|Schüür|Luzern|||58|Marco|5|Dreimal gesehen, dreimal 5 Sterne.
+Ghost|2025-11-15|Hallenstadion|Zürich|||92|Reto, Nina|5|
+Krokus|2026-03-06|Z7|Pratteln|||62|Marco|4|
+Rival Sons|2026-04-24|Volkshaus|Zürich|||59|Marco, Nina|4|
+Rammstein|2026-06-06|Stade de Suisse|Bern|||165|Nina, Reto|5|
+Eluveitie|2026-08-15|Schloss|Thun|||64|Nina|5|Open Air vor dem Schloss, perfekter Sommerabend.
+Iron Maiden|2026-09-26|Hallenstadion|Zürich|||132|Marco, Reto|5|
+Powerwolf|2026-11-14|Z7|Pratteln||Wind Rose|68|Nina|4|`;
+async function seed() {
+  const now = Date.now();
+  const list = SAMPLE.split('\n').map((l, i) => {
+    const [band, date, location, city, festival, support, price, comp, rating, notes] = l.split('|');
+    return { id: 'bsp-' + pad(i + 1), band, date, location, city, festival, support, price: price ? +price : null, currency: 'CHF', companions: comp ? comp.split(', ') : [], rating: +rating, notes, imageId: null, demo: true, wiki: WIKI[band] || band, created: now + i, updated: now };
+  });
+  await tx(['concerts', 'meta'], s => { list.forEach(c => s('concerts').put(c)); s('meta').put({ key: 'seeded', value: true }); });
+  await load(); changed(); render();
+  seedImages();
+}
+let seeding = false;
+async function seedImages() {
+  const todo = () => S.concerts.filter(c => c.demo && c.wiki && !c.imageId && !c.noImage);
+  if (seeding || !todo().length || !navigator.onLine) return;
+  seeding = true;
+  try {
+    const titles = [...new Set(todo().map(c => c.wiki))];
+    const pages = (await wikiApi('en.wikipedia.org', { prop: 'pageimages', piprop: 'thumbnail|name', pithumbsize: 960, pilimit: 50, pilicense: 'free', redirects: 1, titles: titles.join('|') })).filter(p => p.thumbnail);
+    const credits = await wikiCredits(pages.map(p => p.pageimage));
+    const jobs = [...pages];
+    const worker = async () => {
+      for (let p; (p = jobs.shift());) {
+        try {
+          const blob = await wikiImage(p.thumbnail.source);
+          const targets = todo().filter(c => c.wiki === p.title);
+          if (!targets.length) continue;
+          const img = { id: uid(), blob, credit: 'Wikimedia Commons', creditUrl: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(p.title), ...credits[p.pageimage] };
+          targets.forEach(c => { c.imageId = img.id; });
+          await tx(['concerts', 'images'], s => { s('images').put(img); targets.forEach(c => s('concerts').put(c)); });
+          const ids = new Set(targets.map(c => c.id));
+          $$('[data-cid]').filter(el => ids.has(el.dataset.cid)).forEach(el => { const x = $('.pic', el); x.dataset.img = img.id; io.observe(x); });
+        } catch (e) { console.warn('Bild', p.title, e); }
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    changed();
+  } catch (e) { console.warn('Beispielbilder', e); }
+  seeding = false;
+}
+
+/* ---------- Router ---------- */
+let form = null, scrollPos = 0, lastRoute = '';
+const app = $('#app');
+const go = h => { location.hash = h; };
+async function onHash() {
+  const h = location.hash || '#/konzerte';
+  if (form && h !== form.hash && form.dirty) {
+    history.replaceState(null, '', form.hash);
+    if (await confirmDlg('Änderungen verwerfen?', 'Deine Eingaben sind noch nicht gespeichert.', 'Verwerfen', true)) { form = null; go(h); }
+    return;
+  }
+  if (lastRoute === 'konzerte') scrollPos = scrollYBefore;
+  form = null; render();
+  scrollTo(0, lastRoute === 'konzerte' ? scrollPos : 0);
+}
+let scrollYBefore = 0;
+addEventListener('scroll', () => { if (lastRoute === 'konzerte') scrollYBefore = scrollY; }, { passive: true });
+function render() {
+  const [, r = 'konzerte', id] = (location.hash || '#/konzerte').split('/');
+  const arg = id ? decodeURIComponent(id) : '';
+  const route = { konzerte: vHome, statistik: vStats, einstellungen: vSettings, konzert: vDetail, neu: vForm, bearbeiten: vForm }[r] ? r : 'konzerte';
+  lastRoute = route;
+  const inForm = route === 'neu' || route === 'bearbeiten';
+  $('#tabs').hidden = inForm; $('#fab').hidden = inForm || route === 'einstellungen' || route === 'konzert';
+  const tab = route === 'konzert' ? 'konzerte' : route;
+  $$('[data-tab]').forEach(a => a.dataset.tab === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  $('#tip').hidden = true;
+  ({ konzerte: vHome, statistik: vStats, einstellungen: vSettings, konzert: vDetail, neu: vForm, bearbeiten: vForm })[route](arg);
+  hydrate(app);
+}
+const saveBtn = `<button class="btn pri" data-act="backup">${ICON.save}Sichern</button>`;
+const head = (title, back) => { $('#head').innerHTML = (back ? `<a class="icon" href="${back}" aria-label="Zurück">${ICON.back}</a>` : `<h1>${esc(title)}</h1>`) + saveBtn; };
+
+/* ---------- Startseite ---------- */
+const place = c => [c.location, c.city].filter(Boolean).join(', ');
+const planned = c => c.date > today();
+const cardHtml = c => `<a class="card" data-cid="${esc(c.id)}" href="#/konzert/${encodeURIComponent(c.id)}">${pic(c)}<span class="pill date">${fMid(c.date)}</span>${planned(c) ? '<span class="pill plan flags">Geplant</span>' : ''}<div class="txt"><h3>${esc(c.band)}</h3><p>${esc([c.festival, place(c)].filter(Boolean).join(' · ')) || '&nbsp;'}</p>${c.rating ? `<p class="stars" aria-label="${c.rating} von 5 Sternen">${starTxt(c.rating)}</p>` : ''}</div></a>`;
+const rowHtml = c => `<a class="row" data-cid="${esc(c.id)}" href="#/konzert/${encodeURIComponent(c.id)}">${pic(c)}<div><h3>${esc(c.band)}</h3><p>${esc([c.festival, place(c)].filter(Boolean).join(' · ')) || '&nbsp;'}</p></div><div class="r">${fShort(c.date)}<br>${planned(c) ? '<span class="pill plan">Geplant</span>' : c.rating ? `<span class="stars" aria-label="${c.rating} von 5 Sternen">${'★'.repeat(c.rating)}</span>` : ''}</div></a>`;
+function backupNote() {
+  const own = S.concerts.filter(c => !c.demo);
+  if (!own.length || sessionStorage.ktLater) return '';
+  const last = pref('lastBackup'), days = Math.floor((Date.now() - last) / 864e5);
+  if (last && days <= pref('backupDays')) return '';
+  return `<div class="note warn"><p><b>${last ? `Letztes Backup vor ${days} Tagen.` : 'Noch kein Backup gemacht.'}</b> Deine Konzerte liegen nur auf diesem Gerät.</p><button class="btn pri" data-act="backup">Jetzt sichern</button><button class="btn" data-act="later">Später</button></div>`;
+}
+function vHome() {
+  head('Konzerte');
+  if (!S.concerts.length) {
+    app.innerHTML = `<div class="empty"><h2>Noch keine Konzerte</h2><p>Erfasse dein erstes Konzert oder schau dir die App mit Beispielen an.</p><a class="btn pri" href="#/neu">Konzert erfassen</a><button class="btn" data-act="seed">Beispieldaten laden</button><button class="btn" data-act="import">Daten importieren</button></div>`;
+    return;
+  }
+  const p = past(), y = today().slice(0, 4);
+  app.innerHTML = `${backupNote()}
+  ${S.concerts.some(c => c.demo) ? `<div class="note"><p><b>Beispiele</b>, frei erfunden.</p><button class="btn" data-act="rmdemo">Entfernen</button></div>` : ''}
+  <div class="tiles">
+    <div class="tile"><b>${num(p.length)}</b>Total</div>
+    <div class="tile"><b>${num(p.filter(c => c.date.startsWith(y)).length)}</b>${y}</div>
+    <div class="tile"><b>${num(new Set(p.map(c => norm(c.band))).size)}</b>Bands</div>
+    <a class="tile more" href="#/statistik">${ICON.chart}Mehr</a>
+  </div>
+  <div class="search">${ICON.search}<input type="search" id="q" placeholder="Band, Ort, Festival, Jahr …" aria-label="Konzerte suchen" value="${esc(S.q)}" autocomplete="off"></div>
+  <div id="list"></div>`;
+  drawList();
+}
+function drawList() {
+  const words = norm(S.q).split(' ').filter(Boolean);
+  const hit = c => { const t = norm([c.band, c.location, c.city, c.festival, c.support, c.companions.join(' '), c.date, fShort(c.date), fLong(c.date), c.notes].join(' ')); return words.every(w => t.includes(w)); };
+  const list = words.length ? S.concerts.filter(hit) : S.concerts;
+  const tiles = pref('view') === 'kacheln', rec = past().slice(0, 8);
+  let h = '';
+  if (!words.length && rec.length) h += `<div class="sec"><h2>Zuletzt</h2></div><div class="rail">${rec.map(cardHtml).join('')}</div>`;
+  h += `<div class="sec"><h2>${words.length ? plural(list.length, 'Treffer', 'Treffer') : 'Alle Konzerte'}</h2><div class="seg" role="group" aria-label="Ansicht"><button data-act="view" data-v="kacheln" aria-pressed="${tiles}" aria-label="Kacheln">${ICON.grid}</button><button data-act="view" data-v="liste" aria-pressed="${!tiles}" aria-label="Liste">${ICON.list}</button></div></div>`;
+  if (!list.length) h += `<p class="fine">Nichts gefunden für «${esc(S.q)}».</p>`;
+  const years = [...new Set(list.map(c => c.date.slice(0, 4)))];
+  for (const y of years) {
+    const cs = list.filter(c => c.date.startsWith(y));
+    h += `<section><div class="year"><h3>${y}</h3><span>${plural(cs.length, 'Konzert', 'Konzerte')}</span></div><div class="${tiles ? 'grid' : 'rows'}">${cs.map(tiles ? cardHtml : rowHtml).join('')}</div></section>`;
+  }
+  $('#list').innerHTML = h; hydrate($('#list'));
+}
+
+/* ---------- Detail ---------- */
+function vDetail(id) {
+  const c = byId(id);
+  head('', '#/konzerte');
+  if (!c) { app.innerHTML = `<div class="empty"><h2>Nicht gefunden</h2><p>Dieses Konzert gibt es nicht mehr.</p><a class="btn" href="#/konzerte">Alle Konzerte</a></div>`; return; }
+  const same = past().filter(x => norm(x.band) === norm(c.band)).reverse();
+  const n = same.findIndex(x => x.id === c.id) + 1;
+  const others = S.concerts.filter(x => norm(x.band) === norm(c.band) && x.id !== c.id);
+  const r = (k, v) => v ? `<div><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  app.innerHTML = `<div class="hero" data-cid="${esc(c.id)}">${pic(c)}</div><div class="dt">
+  <h1>${esc(c.band)}</h1>
+  <p class="nth">${planned(c) ? 'Geplant' : `Dein ${n}. Konzert von ${esc(c.band)}`}${c.demo ? ' <span class="pill ex">Beispiel</span>' : ''}</p>
+  <dl>${r('Datum', fLong(c.date))}${r('Location', esc(c.location))}${r('Stadt', esc(c.city))}${r('Festival', esc(c.festival))}${r('Vorband', esc(c.support))}${r('Bewertung', c.rating ? `<span class="stars" aria-label="${c.rating} von 5 Sternen">${starTxt(c.rating)}</span>` : '')}${r('Begleitung', c.companions.map(esc).join(', '))}${r('Ticketpreis', c.price != null ? esc(c.price === 0 ? 'Gratis' : money(c.price, c.currency)) : '')}</dl>
+  ${c.notes ? `<div class="box"><h2>Notizen</h2><p class="pre">${esc(c.notes)}</p></div>` : ''}
+  ${others.length ? `<div class="box"><h2>Weitere Konzerte von ${esc(c.band)}</h2>${others.map(o => `<a class="rec" href="#/konzert/${encodeURIComponent(o.id)}"><span>${fShort(o.date)}</span><div>${esc(o.festival || place(o)) || 'Ansehen'}</div></a>`).join('')}</div>` : ''}
+  <div class="actions"><a class="btn" href="#/bearbeiten/${encodeURIComponent(c.id)}">Bearbeiten</a><button class="btn danger" data-act="del" data-id="${esc(c.id)}">Löschen</button></div>
+  <p class="fine" id="credit"></p></div>`;
+  if (c.imageId) get('images', c.imageId).then(i => { if (i?.credit && $('#credit')) $('#credit').innerHTML = 'Bild: ' + (safeUrl(i.creditUrl) ? `<a href="${esc(i.creditUrl)}" target="_blank" rel="noopener">${esc(i.credit)}</a>` : esc(i.credit)); });
+}
+const safeUrl = u => typeof u === 'string' && /^https:\/\//.test(u) ? u : '';
+
+/* ---------- Formular ---------- */
+const uniq = k => { const m = new Map(); for (const c of S.concerts) { const v = (c[k] || '').trim(); if (v && !m.has(norm(v))) m.set(norm(v), v); } return [...m.values()].sort((a, b) => a.localeCompare(b, 'de')); };
+function people() { const m = new Map(); for (const c of S.concerts) for (const n of c.companions) { const e = m.get(norm(n)) || { n, x: 0 }; e.x++; m.set(norm(n), e); } return [...m.values()].sort((a, b) => b.x - a.x).map(e => e.n); }
+function vForm(id) {
+  const old = id ? byId(id) : null;
+  if (id && !old) return go('#/konzerte');
+  const c = old || { band: '', date: today(), location: '', city: '', festival: '', support: '', price: null, currency: 'CHF', companions: [], rating: 0, notes: '' };
+  form = { hash: location.hash, id: old?.id, dirty: false, rating: c.rating || 0, comp: [...c.companions], image: undefined, seq: 0 };
+  $('#head').innerHTML = `<h1>${old ? 'Bearbeiten' : 'Neues Konzert'}</h1>`;
+  const t = (k, label, o = '') => `<div class="f"><label for="f-${k}">${label}</label><input id="f-${k}" value="${esc(c[k])}" autocomplete="off" maxlength="200" ${o}></div>`;
+  const dl = k => `<datalist id="dl-${k}">${uniq(k).map(v => `<option value="${esc(v)}">`).join('')}</datalist>`;
+  const curs = [...new Set(['CHF', 'EUR', 'USD', 'GBP', c.currency])];
+  app.innerHTML = `<form class="form" id="form" novalidate>
+  ${old?.demo ? '<div class="note"><p>Das ist ein Beispiel. Beim Speichern wird daraus dein eigener Eintrag.</p></div>' : ''}
+  ${t('band', 'Band *', 'list="dl-band" autocapitalize="words"')}<p class="err" id="e-band" hidden></p>
+  <div class="f"><label for="f-date">Datum *</label><input type="date" id="f-date" value="${c.date}"><p class="err" id="e-date" hidden></p></div>
+  <div class="two">${t('location', 'Location', 'list="dl-location"')}${t('city', 'Stadt', 'list="dl-city"')}</div>
+  <div class="f"><span class="lab">Bewertung</span><div class="rate" id="rate">${[1, 2, 3, 4, 5].map(n => `<button type="button" data-rate="${n}" aria-label="${plural(n, 'Stern', 'Sterne')}">★</button>`).join('')}</div></div>
+  <div class="f"><span class="lab">Bild</span><div id="prev"></div><div class="chips"><button type="button" class="chip" data-img-act="file">Foto wählen</button><button type="button" class="chip" data-img-act="wiki">Bandbild suchen</button><button type="button" class="chip" data-img-act="none" id="noimg" hidden>Bild entfernen</button></div><input type="file" id="file" accept="image/*" hidden><div class="sug" id="sug"></div><p class="fine" id="sugmsg" role="status"></p></div>
+  <div class="f"><label for="f-comp">Begleitung</label><div class="chips" id="comp"></div><input id="f-comp" placeholder="Name eingeben, dann Enter" autocomplete="off" enterkeyhint="done" autocapitalize="words"><div class="chips" id="compsug"></div></div>
+  <div class="two price">${t('price', 'Ticketpreis', 'inputmode="decimal" placeholder="z. B. 85"')}<div class="f"><label for="f-currency">Währung</label><select id="f-currency">${curs.map(x => `<option${x === c.currency ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select></div></div><p class="err" id="e-price" hidden></p>
+  ${t('festival', 'Festival', 'list="dl-festival"')}
+  <p class="fine" style="margin-top:-8px">Pro Band ein Eintrag. Den Festivalpass nur bei einer Band eintragen.</p>
+  ${t('support', 'Vorband')}
+  <div class="f"><label for="f-notes">Notizen</label><textarea id="f-notes" maxlength="10000">${esc(c.notes)}</textarea></div>
+  ${['band', 'location', 'city', 'festival'].map(dl).join('')}
+  <div class="savebar"><button type="button" class="btn" data-act="cancel">Abbrechen</button><button class="btn pri" id="submit">Speichern</button></div></form>`;
+  const el = $('#form'), dirty = () => { form.dirty = true; };
+  el.addEventListener('input', dirty);
+  const drawRate = () => $$('[data-rate]').forEach(b => { b.classList.toggle('on', +b.dataset.rate <= form.rating); b.setAttribute('aria-pressed', +b.dataset.rate === form.rating); });
+  const drawComp = () => {
+    $('#comp').innerHTML = form.comp.map((n, i) => `<button type="button" class="chip on" data-rmc="${i}" aria-label="${esc(n)} entfernen">${esc(n)} ✕</button>`).join('');
+    const q = norm($('#f-comp').value), have = new Set(form.comp.map(norm));
+    $('#compsug').innerHTML = people().filter(n => !have.has(norm(n)) && norm(n).includes(q)).slice(0, 6).map(n => `<button type="button" class="chip" data-addc="${esc(n)}">+ ${esc(n)}</button>`).join('');
+  };
+  const addComp = v => { for (const n of v.split(/[,;]/).map(s => s.trim().slice(0, 80)).filter(Boolean)) if (!form.comp.some(x => norm(x) === norm(n))) { form.comp.push(n); dirty(); } $('#f-comp').value = ''; drawComp(); };
+  let prevUrl;
+  const drawPrev = () => {
+    if (prevUrl) { URL.revokeObjectURL(prevUrl); prevUrl = null; }
+    const im = form.image, p = { band: $('#f-band').value || '?', imageId: im === undefined ? c.imageId : im?.id };
+    const has = !!(p.imageId || im?.blob);
+    $('#prev').innerHTML = has ? pic(p).replace('class="pic"', 'class="pic prev"') : '';
+    if (im?.blob) { prevUrl = URL.createObjectURL(im.blob); $('#prev .pic').insertAdjacentHTML('beforeend', `<img alt="" src="${prevUrl}">`); }
+    hydrate($('#prev')); $('#noimg').hidden = !has;
+  };
+  let sugs = [];
+  const drawSug = () => {
+    $('#sug').innerHTML = sugs.map((s, i) => `<button type="button" data-sug="${i}">${s.id ? `<div class="pic" data-img="${esc(s.id)}"></div>` : `<div class="pic"><img alt="" src="${esc(s.src)}" loading="lazy"></div>`}<b>${esc(s.title)}</b><span>${esc(s.desc)}</span></button>`).join('');
+    hydrate($('#sug'));
+  };
+  const prevImgs = () => {
+    const b = norm($('#f-band').value), seen = new Set([form.image === undefined ? c.imageId : form.image?.id]);
+    sugs = b ? S.concerts.filter(x => norm(x.band) === b && x.imageId && x.id !== form.id && !seen.has(x.imageId) && seen.add(x.imageId)).slice(0, 4).map(x => ({ id: x.imageId, title: 'Früheres Bild', desc: fShort(x.date) })) : [];
+    drawSug();
+  };
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const d = b.dataset;
+    if (d.rate) { form.rating = form.rating === +d.rate ? 0 : +d.rate; dirty(); drawRate(); }
+    if (d.rmc) { form.comp.splice(+d.rmc, 1); dirty(); drawComp(); }
+    if (d.addc) addComp(d.addc);
+    if (d.imgAct === 'file') $('#file').click();
+    if (d.imgAct === 'none') { form.seq++; form.image = null; dirty(); drawPrev(); }
+    if (d.imgAct === 'wiki') {
+      const band = $('#f-band').value.trim(), msg = $('#sugmsg');
+      if (!band) { msg.textContent = 'Gib zuerst eine Band ein.'; return; }
+      msg.textContent = 'Suche auf Wikipedia …';
+      try { const r = await wikiSearch(band); if (!msg.isConnected) return; prevImgs(); sugs.push(...r); drawSug(); msg.textContent = r.length ? 'Tippe auf ein Bild, um es zu übernehmen.' : 'Kein passendes Bandbild gefunden.'; }
+      catch { msg.textContent = 'Wikipedia ist gerade nicht erreichbar. Bist du online?'; }
+    }
+    if (d.sug) {
+      const s = sugs[d.sug], seq = ++form.seq, f = form, msg = $('#sugmsg');
+      if (s.id) { form.image = { id: s.id }; dirty(); drawPrev(); return; }
+      msg.textContent = 'Bild wird geladen …';
+      try {
+        const [blob, cr] = await Promise.all([wikiImage(s.src), wikiCredits([s.file])]);
+        if (form !== f || f.seq !== seq) return;
+        f.image = { blob, credit: 'Wikimedia Commons', creditUrl: 'https://commons.wikimedia.org/wiki/File:' + encodeURIComponent(s.file), ...cr[s.file] };
+        dirty(); drawPrev(); msg.textContent = 'Bild übernommen.';
+      } catch { msg.textContent = 'Das Bild konnte nicht geladen werden.'; }
+    }
+  });
+  $('#file').addEventListener('change', async e => {
+    const file = e.target.files[0], f = form, seq = ++form.seq; e.target.value = '';
+    if (!file) return;
+    try { const blob = await shrink(file); if (form !== f || f.seq !== seq) return; f.image = { blob, credit: '', creditUrl: '' }; dirty(); drawPrev(); $('#sugmsg').textContent = ''; }
+    catch { $('#sugmsg').textContent = 'Dieses Bild kann nicht gelesen werden.'; }
+  });
+  $('#f-comp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); addComp(e.target.value); } });
+  $('#f-comp').addEventListener('input', e => /[,;]/.test(e.target.value) ? addComp(e.target.value) : drawComp());
+  $('#f-band').addEventListener('change', prevImgs);
+  $('#f-location').addEventListener('change', e => { const m = S.concerts.find(x => norm(x.location) === norm(e.target.value) && x.city); if (m && !$('#f-city').value) $('#f-city').value = m.city; });
+  el.addEventListener('submit', async e => {
+    e.preventDefault(); addComp($('#f-comp').value);
+    const v = k => $('#f-' + k).value.trim();
+    const price = parsePrice(v('price')), errs = { band: v('band') ? '' : 'Bitte gib eine Band ein.', date: validDate(v('date')) ? '' : 'Bitte gib ein gültiges Datum ein.', price: v('price') && price == null ? 'Bitte gib den Preis als Zahl ein, zum Beispiel 85.50.' : '' };
+    for (const k in errs) { $('#e-' + k).textContent = errs[k]; $('#e-' + k).hidden = !errs[k]; }
+    const bad = Object.keys(errs).find(k => errs[k]);
+    if (bad) { $('#f-' + bad).focus(); return; }
+    $('#submit').disabled = true;
+    const base = (form.id && byId(form.id)) || { id: uid(), created: Date.now(), imageId: null };
+    const { demo, wiki, noImage, ...rest } = base, now = Date.now();
+    const n = { ...rest, band: v('band'), date: v('date'), location: v('location'), city: v('city'), festival: v('festival'), support: v('support'), price, currency: v('currency'), companions: form.comp, rating: form.rating, notes: v('notes'), updated: now };
+    let image;
+    if (form.image === null) n.imageId = null;
+    else if (form.image?.id) n.imageId = form.image.id;
+    else if (form.image?.blob) { image = { id: uid(), ...form.image }; n.imageId = image.id; }
+    try { await saveConcert(n, image); form = null; toast('Konzert gespeichert'); location.replace('#/konzert/' + encodeURIComponent(n.id)); persist(); }
+    catch (err) { console.error(err); $('#submit').disabled = false; toast('Speichern fehlgeschlagen. Ist der Speicher voll?'); }
+  });
+  drawRate(); drawComp(); drawPrev(); prevImgs();
+}
+function parsePrice(s) {
+  s = String(s ?? '').replace(/[^\d.,]/g, '').replace(/[.,]+$/, '');
+  if (!s) return null;
+  const i = Math.max(s.lastIndexOf('.'), s.lastIndexOf(','));
+  if (i >= 0) { const frac = s.length - i - 1; s = frac === 3 && s.length > 4 ? s.replace(/[.,]/g, '') : s.slice(0, i).replace(/[.,]/g, '') + '.' + s.slice(i + 1); }
+  const n = Number(s); return Number.isFinite(n) && n >= 0 && n < 1e6 ? Math.round(n * 100) / 100 : null;
+}
+
+/* ---------- Statistik ---------- */
+const count = (list, key, label) => { const m = new Map(); for (const c of list) for (const v of [].concat(label(c)).filter(Boolean)) { const k = key(v); const e = m.get(k) || { name: v, n: 0 }; e.n++; m.set(k, e); } return [...m.values()].sort((a, b) => b.n - a.n || a.name.localeCompare(b.name, 'de')); };
+function cols(data, max = Math.max(1, ...data.map(d => d.v))) {
+  return `<div class="cols">${data.map(d => { const b = d.v2 || 0, h = n => (n / max * 130).toFixed(1); return `<div class="col${d.dim ? ' dim' : ''}" tabindex="0" data-tip="${esc(d.tip)}"><span class="v">${d.v ? esc(d.txt ?? num(d.v)) : ''}</span><span class="bar">${b ? `<i class="b" style="height:${h(b)}px"></i>` : ''}${d.v - b > 0 ? `<i style="height:${h(d.v - b)}px"></i>` : ''}</span><span class="l">${esc(d.l)}</span></div>`; }).join('')}</div>`;
+}
+const top10 = (title, arr, lim = 10) => arr.length ? `<div class="box"><h2>${title}</h2>${arr.slice(0, lim).map((e, i) => `<div class="hb"><span class="n">${pad(i + 1)}</span><span class="name">${esc(e.name)}</span><span class="x">×${e.n}</span><span class="track"><i style="width:${e.n / arr[0].n * 100}%"></i></span></div>`).join('')}</div>` : '';
+const dayDiff = (a, b) => Math.round((toDate(b) - toDate(a)) / 864e5);
+function vStats() {
+  head('Statistik');
+  const P = past();
+  if (!P.length) { app.innerHTML = `<div class="empty"><h2>Noch keine Statistik</h2><p>Sobald du ein besuchtes Konzert erfasst hast, siehst du hier deine Zahlen.</p><a class="btn pri" href="#/neu">Konzert erfassen</a></div>`; return; }
+  const yearsHave = [...new Set(P.map(c => c.date.slice(0, 4)))];
+  if (S.year !== 'alle' && !yearsHave.includes(S.year)) S.year = 'alle';
+  const L = S.year === 'alle' ? P : P.filter(c => c.date.startsWith(S.year)), asc = [...L].reverse();
+  const bands = count(L, norm, c => c.band), locs = count(L, norm, c => c.location ? place(c) : ''), cities = count(L, norm, c => c.city), comp = count(L, norm, c => c.companions);
+  const fests = new Set(L.filter(c => c.festival).map(c => norm(c.festival) + c.date.slice(0, 4)));
+  const rated = L.filter(c => c.rating), paid = L.filter(c => c.price != null);
+  const curN = count(P.filter(c => c.price != null), x => x, c => c.currency), cur = curN[0]?.name || 'CHF';
+  const main = paid.filter(c => c.currency === cur), sum = a => a.reduce((s, c) => s + c.price, 0);
+  const others = [...new Set(paid.map(c => c.currency))].filter(x => x !== cur).map(x => money(sum(paid.filter(c => c.currency === x)), x));
+  const yMin = +yearsHave.at(-1), yMax = +yearsHave[0], years = Array.from({ length: yMax - yMin + 1 }, (_, i) => String(yMin + i));
+  const first = new Map(); for (const c of [...P].reverse()) if (!first.has(norm(c.band))) first.set(norm(c.band), c.id);
+  const firstIds = new Set(first.values());
+  const perYear = years.map(y => { const a = P.filter(c => c.date.startsWith(y)); return { y, n: a.length, neu: a.filter(c => firstIds.has(c.id)).length, chf: sum(a.filter(c => c.price != null && c.currency === cur)) }; });
+  const kpi = (v, l, cls = '') => `<div class="kpi ${cls}"><b>${v}</b><span>${l}</span></div>`;
+  const m$ = (n, d = 0) => `<small>${esc(cur)}</small> ${num(n, d)}`;
+  const kp = [kpi(num(L.length), 'Konzerte', 'main'), kpi(num(bands.length), 'Bands'), kpi(num(locs.length), 'Locations'), kpi(num(cities.length), 'Städte'), kpi(num(fests.size), 'Festivalbesuche')];
+  if (S.year === 'alle') kp.push(kpi(num(L.length / years.length, 1), 'Ø Konzerte pro Jahr'));
+  if (rated.length) kp.push(kpi(num(rated.reduce((s, c) => s + c.rating, 0) / rated.length, 1) + ' <small>★</small>', 'Ø Bewertung'));
+  if (main.length) { kp.push(kpi(m$(sum(main)), 'Ausgaben' + (others.length ? ' + ' + esc(others.join(' + ')) : ''))); if (S.year === 'alle') kp.push(kpi(m$(sum(main) / years.length), 'Ø Ausgaben pro Jahr')); kp.push(kpi(m$(sum(main) / main.length), 'Ø Ticketpreis')); }
+  const dim = y => S.year !== 'alle' && y !== S.year, yl = y => years.length > 8 ? '’' + y.slice(2) : y;
+  const WD = ['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So'], wd = Array(7).fill(0), mo = Array(12).fill(0), rt = Array(6).fill(0);
+  for (const c of L) { wd[(toDate(c.date).getDay() + 6) % 7]++; mo[+c.date.slice(5, 7) - 1]++; rt[c.rating || 0]++; }
+  const MN = [...Array(12)].map((_, i) => F({ month: 'long' })(`2020-${pad(i + 1)}-01`));
+  const tipN = n => plural(n, 'Konzert', 'Konzerte'), rmax = Math.max(1, ...rt.slice(1));
+  const recs = [], rec = (l, v, s) => recs.push(`<div class="rec"><span>${l}</span><div>${esc(v)}${s ? `<small>${esc(s)}</small>` : ''}</div></div>`);
+  const f = asc[0], la = L[0];
+  rec('Erstes Konzert', f.band, [fMid(f.date), place(f)].filter(Boolean).join(' · ')); rec('Neuestes Konzert', la.band, [fMid(la.date), place(la)].filter(Boolean).join(' · '));
+  if (main.length) { const x = main.reduce((a, b) => b.price > a.price ? b : a); rec('Teuerstes Ticket', money(x.price, cur), `${x.festival || x.band} · ${fMid(x.date)}`); }
+  if (S.year === 'alle') { const x = perYear.reduce((a, b) => b.n > a.n ? b : a); rec('Stärkstes Jahr', x.y, tipN(x.n)); }
+  const bm = count(L, x => x, c => c.date.slice(0, 7))[0]; rec('Stärkster Monat', fMonth(bm.name + '-01'), tipN(bm.n));
+  let gap = { d: 0 }; for (let i = 1; i < asc.length; i++) { const d = dayDiff(asc[i - 1].date, asc[i].date); if (d > gap.d) gap = { d, a: asc[i - 1], b: asc[i] }; }
+  if (gap.d) rec('Längste Pause', plural(gap.d, 'Tag', 'Tage'), `${fMid(gap.a.date)} bis ${fMid(gap.b.date)}`);
+  if (bands[0].n > 1) { const t = bands.filter(b => b.n === bands[0].n); rec('Treueste Band', t.slice(0, 3).map(b => b.name).join(', ') + (t.length > 3 ? ' …' : ''), `${bands[0].n}-mal gesehen`); }
+  const MS = [10, 25, 50, 100, 150, 200, 250, 300, 400, 500, 750, 1000, 1500, 2000], PA = [...P].reverse(), next = MS.find(x => x > PA.length), done = MS.filter(x => x <= PA.length).reverse();
+  app.innerHTML = `<div class="filter" role="group" aria-label="Zeitraum">${['alle', ...yearsHave].map(y => `<button class="chip${S.year === y ? ' on' : ''}" aria-pressed="${S.year === y}" data-act="year" data-y="${y}">${y === 'alle' ? 'Alle' : y}</button>`).join('')}</div>
+  <div class="kpis">${kp.join('')}</div>
+  <div class="sgrid">
+  <div class="box"><h2>Konzerte pro Jahr</h2><div class="leg"><span><i class="b"></i>Neue Band</span><span><i></i>Schon mal gesehen</span></div>${cols(perYear.map(x => ({ v: x.n, v2: x.neu, l: yl(x.y), dim: dim(x.y), tip: `${x.y}: ${tipN(x.n)}\n${plural(x.neu, 'neue Band', 'neue Bands')}` })))}<details><summary>Als Tabelle</summary><table><tr><th>Jahr</th><th>Konzerte</th><th>Neue Bands</th><th>${esc(cur)}</th></tr>${perYear.map(x => `<tr><td>${x.y}</td><td>${x.n}</td><td>${x.neu}</td><td>${num(x.chf)}</td></tr>`).join('')}</table></details></div>
+  ${main.length || perYear.some(x => x.chf) ? `<div class="box"><h2>Ausgaben pro Jahr (${esc(cur)})</h2>${cols(perYear.map(x => ({ v: x.chf, l: yl(x.y), dim: dim(x.y), txt: num(x.chf), tip: `${x.y}: ${money(x.chf, cur)}` })))}</div>` : ''}
+  ${top10('Top-Bands', bands)}${top10('Top-Locations', locs)}${top10('Top-Städte', cities)}${top10('Begleitung', comp)}
+  <div class="box"><h2>Wochentage</h2>${cols(wd.map((n, i) => ({ v: n, l: WD[i], tip: `${WD[i]}: ${tipN(n)}` })))}</div>
+  <div class="box"><h2>Monate</h2>${cols(mo.map((n, i) => ({ v: n, l: MN[i].slice(0, 1), tip: `${MN[i]}: ${tipN(n)}` })))}</div>
+  ${rated.length ? `<div class="box"><h2>Bewertungen</h2>${[5, 4, 3, 2, 1].map(n => `<div class="hb rt" data-tip="${plural(n, 'Stern', 'Sterne')}: ${tipN(rt[n])}"><span class="stars">${'★'.repeat(n)}</span><span class="track"><i style="width:${rt[n] / rmax * 100}%"></i></span><span class="x">${rt[n]}</span></div>`).join('')}${rt[0] ? `<p class="fine">${plural(rt[0], 'Konzert', 'Konzerte')} ohne Bewertung</p>` : ''}</div>` : ''}
+  <div class="box"><h2>Rekorde</h2>${recs.join('')}</div>
+  <div class="box"><h2>Meilensteine</h2>${next ? `<div>Noch ${num(next - PA.length)} bis zum ${num(next)}. Konzert</div><div class="prog"><i style="width:${PA.length / next * 100}%"></i></div>` : ''}${done.map(x => `<div class="rec"><span>${num(x)}. Konzert</span><div>${esc(PA[x - 1].band)}<small>${fMid(PA[x - 1].date)}</small></div></div>`).join('')}</div>
+  </div>`;
+  $$('.cols').forEach(x => x.scrollLeft = x.scrollWidth);
+}
+const tipFor = e => {
+  const el = e.target.closest?.('[data-tip]'), t = $('#tip');
+  if (!el) { t.hidden = true; return; }
+  t.textContent = el.dataset.tip; t.hidden = false;
+  const r = el.getBoundingClientRect(), w = t.offsetWidth;
+  t.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px';
+  t.style.top = Math.max(8, r.top - t.offsetHeight + 6) + 'px';
+};
+['pointerover', 'pointerdown', 'focusin'].forEach(ev => document.addEventListener(ev, tipFor));
+addEventListener('scroll', () => { $('#tip').hidden = true; }, { passive: true });
+
+/* ---------- Einstellungen ---------- */
+function vSettings() {
+  head('Einstellungen');
+  const seg = (k, opts) => `<div class="seg txt" role="group">${opts.map(([v, l]) => `<button data-act="pref" data-k="${k}" data-v="${v}" aria-pressed="${String(pref(k)) === String(v)}">${l}</button>`).join('')}</div>`;
+  const last = pref('lastBackup'), demo = S.concerts.filter(c => c.demo).length;
+  app.innerHTML = `<div class="set">
+  <div class="box"><h2>Backup</h2><p>${last ? `Letztes Backup: ${new Date(last).toLocaleString('de-CH', { dateStyle: 'long', timeStyle: 'short' })}` : 'Noch kein Backup gemacht.'}<br><span class="fine">Deine Konzerte liegen nur auf diesem Gerät und in diesem Browser.</span></p>
+    <div class="stack"><button class="btn pri" data-act="backup">${ICON.save}Sichern</button><button class="btn" data-act="import">Daten importieren (JSON oder CSV)</button></div>
+    <p class="lab" style="margin-top:18px">Erinnern nach</p><select id="days" aria-label="Erinnern nach">${[3, 7, 14, 30, 60, 90].map(d => `<option value="${d}"${pref('backupDays') === d ? ' selected' : ''}>${d} Tagen</option>`).join('')}</select></div>
+  <div class="box"><h2>Darstellung</h2><p class="lab">Theme</p>${seg('theme', [['auto', 'Auto'], ['light', 'Hell'], ['dark', 'Dunkel']])}<p class="lab" style="margin-top:16px">Konzerte anzeigen als</p>${seg('view', [['kacheln', 'Kacheln'], ['liste', 'Liste']])}</div>
+  <div class="box"><h2>Beispieldaten</h2><p>${demo ? `${plural(demo, 'erfundenes Konzert ist', 'erfundene Konzerte sind')} geladen.` : 'Es sind keine Beispiele geladen.'}</p>${demo ? `<button class="btn danger full" data-act="rmdemo">Beispieldaten entfernen</button>` : `<button class="btn full" data-act="seed">Beispieldaten laden</button>`}</div>
+  ${navigator.standalone === false ? `<div class="box"><h2>Auf dem iPhone</h2><p>Tippe in Safari auf «Teilen» und dann auf «Zum Home-Bildschirm».</p><p class="fine" style="margin:0">Erfasse eigene Konzerte erst danach: Die App auf dem Home-Bildschirm hat einen eigenen Speicher.</p></div>` : ''}
+  <div class="box"><h2>Info</h2><p class="fine" style="margin:0">Konzert-Tracker v0.1 · ${plural(S.concerts.length, 'Konzert', 'Konzerte')} <span id="space"></span><br>Bandbilder: Wikipedia / Wikimedia Commons. Urheber und Lizenz stehen beim jeweiligen Konzert.</p></div></div>`;
+  $('#days').addEventListener('change', e => setPref('backupDays', +e.target.value));
+  navigator.storage?.estimate?.().then(e => { if ($('#space') && e.usage) $('#space').textContent = `· ${num(e.usage / 1e6, 1)} MB belegt`; });
+}
+function applyTheme() {
+  const t = pref('theme'), eff = t === 'auto' ? (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark') : t;
+  document.documentElement.dataset.theme = eff; $('meta[name=theme-color]').content = eff === 'light' ? '#f4f0ea' : '#0f0d0c';
+  try { localStorage.setItem('konzert-tracker-theme', t); } catch {}
+}
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', applyTheme);
+
+/* ---------- Sichern ---------- */
+const b64 = blob => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
+async function makeJson() {
+  const images = [];
+  for (const i of await all('images')) images.push({ id: i.id, credit: i.credit || '', creditUrl: i.creditUrl || '', dataUrl: await b64(i.blob) });
+  return JSON.stringify({ app: 'konzert-tracker', version: 1, exportedAt: new Date().toISOString(), concerts: S.concerts, images });
+}
+function makeCsv() {
+  const q = v => { const s = String(v ?? ''); return /[;"\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = [['Band', 'Datum', 'Location', 'Stadt', 'Festival', 'Vorband', 'Preis', 'Währung', 'Begleitung', 'Bewertung', 'Notizen']];
+  for (const c of S.concerts) rows.push([c.band, `${c.date.slice(8)}.${c.date.slice(5, 7)}.${c.date.slice(0, 4)}`, c.location, c.city, c.festival, c.support, c.price ?? '', c.price != null ? c.currency : '', c.companions.join(', '), c.rating || '', c.notes]);
+  return '﻿' + rows.map(r => r.map(q).join(';')).join('\r\n');
+}
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function download(file) { const a = document.createElement('a'), u = URL.createObjectURL(file); a.href = u; a.download = file.name; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
+async function deliver(file) {
+  if (isIOS && navigator.canShare?.({ files: [file] })) {
+    try { await navigator.share({ files: [file] }); return true; }
+    catch (e) { if (e.name === 'AbortError') return false; }
+  }
+  download(file); return true;
+}
+async function backup() {
+  if (!S.concerts.length) return toast('Es gibt noch nichts zu sichern.');
+  const st = stamp();
+  // Dateien vorab erstellen: iOS öffnet das Teilen-Menü nur direkt nach einem Tipp.
+  let json;
+  const run = (what) => async (close, d, b) => {
+    const file = what === 'json' ? json : new File([makeCsv()], `konzerte-${st}.csv`, { type: 'text/csv' });
+    if (!file) return;
+    b.disabled = true;
+    const ok = await deliver(file); b.disabled = false;
+    if (!ok) return;
+    if (what === 'json') await setPref('lastBackup', Date.now());
+    close(what);
+  };
+  const r = await ask({
+    title: 'Sichern', html: `<p>Das <b>Backup</b> enthält alles, auch die Bilder. Damit kannst du deine Konzerte wiederherstellen. Die <b>Tabelle</b> ist für Excel und Numbers.</p>${isIOS ? '<p class="fine">Wähle danach «In Dateien sichern».</p>' : ''}`,
+    buttons: [{ label: 'Wird vorbereitet …', cls: 'pri', run: run('json') }, { label: 'Tabelle (CSV)', run: run('csv') }, { label: 'Abbrechen' }],
+    init: d => { const b = $('[data-b="0"]', d); b.disabled = true; makeJson().then(t => { json = new File([t], `konzerte-backup-${st}.json`, { type: 'application/json' }); b.disabled = false; b.textContent = `Backup (JSON, ${num(json.size / 1e6, 1)} MB)`; }).catch(e => { console.error(e); b.textContent = 'Backup fehlgeschlagen'; }); }
+  });
+  if (r) { toast(r === 'json' ? 'Backup erstellt' : 'Tabelle erstellt'); if (!form) render(); }
+}
+
+/* ---------- Import ---------- */
+function cleanConcert(r) {
+  if (!r || typeof r !== 'object') return null;
+  const s = (v, n = 200) => typeof v === 'string' || typeof v === 'number' ? String(v).trim().slice(0, n) : '';
+  const band = s(r.band), date = s(r.date, 10);
+  if (!band || !validDate(date)) return null;
+  const price = r.price === null || r.price === undefined || r.price === '' ? null : Number(r.price), rating = Math.round(Number(r.rating)) || 0;
+  const c = { id: s(r.id, 80) || uid(), band, date, location: s(r.location), city: s(r.city), festival: s(r.festival), support: s(r.support), price: Number.isFinite(price) && price >= 0 ? price : null, currency: s(r.currency, 8).toUpperCase() || 'CHF', companions: (Array.isArray(r.companions) ? r.companions : []).map(x => s(x, 80)).filter(Boolean), rating: rating >= 1 && rating <= 5 ? rating : 0, notes: s(r.notes, 10000), imageId: s(r.imageId, 80) || null, created: Number(r.created) || Date.now(), updated: Number(r.updated) || Date.now() };
+  if (r.demo === true) { c.demo = true; if (r.wiki) c.wiki = s(r.wiki); }
+  return c;
+}
+function dataBlob(u) {
+  const m = /^data:(image\/(?:jpeg|png|webp|gif));base64,([A-Za-z0-9+/=]+)$/.exec(u || ''); if (!m) return null;
+  const bin = atob(m[2]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  return new Blob([a], { type: m[1] });
+}
+function pickFile() {
+  const i = document.createElement('input'); i.type = 'file'; i.hidden = true;
+  i.onchange = () => { if (i.files[0]) importFile(i.files[0]); i.remove(); };
+  i.oncancel = () => i.remove();
+  document.body.append(i); i.click();
+}
+async function importFile(file) {
+  try {
+    const buf = await file.arrayBuffer(); let text;
+    try { text = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch { text = new TextDecoder('windows-1252').decode(buf); }
+    text = text.replace(/^﻿/, '');
+    /^\s*[\[{]/.test(text) ? await importJson(text) : await importCsv(text);
+  } catch (e) { console.error(e); await ask({ title: 'Import nicht möglich', html: `<p>${esc(e.userMsg || 'Diese Datei konnte nicht gelesen werden. An deinen Daten wurde nichts geändert.')}</p>`, buttons: [{ label: 'OK', cls: 'pri' }] }); }
+}
+async function importJson(text) {
+  const j = JSON.parse(text), raw = Array.isArray(j) ? j : j.concerts;
+  const list = [...new Map((Array.isArray(raw) ? raw : []).map(cleanConcert).filter(Boolean).map(c => [c.id, c])).values()];
+  if (!list.length) throw Object.assign(new Error('leer'), { userMsg: 'In dieser Datei wurden keine Konzerte gefunden.' });
+  const bad = raw.length - list.length;
+  const mode = await ask({ title: 'Backup einlesen', html: `<p>Die Datei enthält <b>${plural(list.length, 'Konzert', 'Konzerte')}</b>.${bad ? ` ${plural(bad, 'ungültiger oder doppelter Eintrag wird', 'ungültige oder doppelte Einträge werden')} übersprungen.` : ''}</p><p class="fine">Beim Zusammenführen bleibt alles erhalten. Gibt es ein Konzert doppelt, gilt die neuere Version.</p>`, buttons: [{ label: 'Zusammenführen', value: 'merge', cls: 'pri' }, { label: 'Alles ersetzen', value: 'replace', cls: 'danger' }, { label: 'Abbrechen' }] });
+  if (!mode) return;
+  if (mode === 'replace' && S.concerts.length && !await confirmDlg('Alles ersetzen?', `Deine ${plural(S.concerts.length, 'vorhandenes Konzert wird', 'vorhandenen Konzerte werden')} gelöscht. Das kann nicht rückgängig gemacht werden.`, 'Löschen und ersetzen', true)) return;
+  const imgs = new Map();
+  for (const i of Array.isArray(j.images) ? j.images : []) { const blob = dataBlob(i?.dataUrl); if (blob && typeof i.id === 'string') imgs.set(i.id, { id: i.id, blob, credit: String(i.credit || '').slice(0, 300), creditUrl: safeUrl(i.creditUrl) }); }
+  await load();
+  const have = new Set(await rq(db.transaction('images').objectStore('images').getAllKeys()));
+  const put = mode === 'replace' ? list : list.filter(c => { const o = byId(c.id); return !o || c.updated > o.updated; });
+  for (const c of put) if (c.imageId && !imgs.has(c.imageId) && (mode === 'replace' || !have.has(c.imageId))) c.imageId = null;
+  await tx(['concerts', 'images'], s => {
+    if (mode === 'replace') { s('concerts').clear(); s('images').clear(); }
+    for (const c of put) { s('concerts').put(c); if (c.imageId && imgs.has(c.imageId)) s('images').put(imgs.get(c.imageId)); }
+  });
+  [...urls.keys()].forEach(dropUrl);
+  await load(); await pruneImages(); changed(); go('#/konzerte'); render(); toast(`${plural(put.length, 'Konzert', 'Konzerte')} übernommen`); seedImages();
+}
+const FIELDS = { band: ['Band *', 'band bands artist artists kunstler interpret act gruppe name headliner hauptact performer title titel konzert concert event'], date: ['Datum *', 'datum date tag day konzertdatum eventdate startdate wann when'], location: ['Location', 'location venue ort lokal halle club veranstaltungsort spielort place'], city: ['Stadt', 'stadt city town ortschaft'], festival: ['Festival', 'festival festivalname'], support: ['Vorband', 'vorband vorbands support supportact openingact opener supports'], price: ['Preis', 'preis price ticketpreis ticketprice kosten cost betrag'], currency: ['Währung', 'wahrung currency'], companions: ['Begleitung', 'begleitung companions companion mit with friends freunde begleiter attendees personen people'], rating: ['Bewertung', 'bewertung rating sterne stars note score'], notes: ['Notizen', 'notizen notiz notes kommentar comment comments bemerkung bemerkungen review beschreibung'] };
+const key = s => s.toLowerCase().normalize('NFD').replace(/[^a-z0-9]/g, '');
+function parseCsv(text) {
+  let line = text.split(/\r?\n/, 1)[0].replace(/"[^"]*"/g, '');
+  const sep = [';', '\t', ','].map(c => [c, line.split(c).length]).sort((a, b) => b[1] - a[1])[0][0];
+  const rows = []; let row = [], cell = '', q = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (q) { if (ch === '"') { if (text[i + 1] === '"') { cell += '"'; i++; } else q = false; } else cell += ch; }
+    else if (ch === '"' && !cell.trim()) { q = true; cell = ''; }
+    else if (ch === sep) { row.push(cell); cell = ''; }
+    else if (ch === '\n' || ch === '\r') { if (ch === '\r' && text[i + 1] === '\n') i++; row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+const MON = { jan: 1, feb: 2, mar: 3, mrz: 3, apr: 4, mai: 5, may: 5, jun: 6, jul: 7, aug: 8, sep: 9, okt: 10, oct: 10, nov: 11, dez: 12, dec: 12 };
+function parseDate(s, mdy) {
+  s = s.trim(); let m, y, mo, d;
+  if ((m = /^(\d{4})[-./](\d{1,2})[-./](\d{1,2})/.exec(s))) [, y, mo, d] = m;
+  else if ((m = /(?:^|\s)(\d{1,2})[-./]\s?(\d{1,2})[-./]\s?(\d{4}|\d{2})(?!\d)/.exec(s))) { [, d, mo, y] = m; if (mdy) [d, mo] = [mo, d]; }
+  else if ((m = /(\d{1,2})\.?\s*([a-zäé]{3,})\.?,?\s*(\d{4})/i.exec(s))) { d = m[1]; mo = MON[key(m[2]).slice(0, 3)]; y = m[3]; }
+  else if ((m = /([a-zäé]{3,})\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{4})/i.exec(s))) { d = m[2]; mo = MON[key(m[1]).slice(0, 3)]; y = m[3]; }
+  else if (/^\d{5}$/.test(s)) return iso(new Date(1899, 11, 30 + +s));
+  else return null;
+  if (String(y).length === 2) y = +y > 50 ? 1900 + +y : 2000 + +y;
+  const r = `${y}-${pad(mo)}-${pad(d)}`; return validDate(r) ? r : null;
+}
+function parseRating(s) {
+  if (!s) return 0;
+  const st = (s.match(/[★⭐]/gu) || []).length; if (st) return Math.min(5, st);
+  const m = /([\d.,]+)\s*(?:\/\s*(\d+))?/.exec(s); if (!m) return 0;
+  let n = parseFloat(m[1].replace(',', '.')); if (m[2]) n = n / +m[2] * 5; else if (n > 5 && n <= 10) n /= 2;
+  n = Math.round(n); return n >= 1 && n <= 5 ? n : 0;
+}
+async function importCsv(text) {
+  const rows = parseCsv(text), hd = rows.shift() || [];
+  if (!rows.length || hd.length < 2) throw Object.assign(new Error('csv'), { userMsg: 'Diese Datei ist keine lesbare Tabelle. Erwartet wird eine CSV-Datei mit Spaltentiteln oder ein JSON-Backup.' });
+  const map = {}, used = new Set(), ks = hd.map(key);
+  for (const exact of [true, false]) for (const f in FIELDS) {
+    if (map[f] != null) continue;
+    for (const syn of FIELDS[f][1].split(' ')) { const i = ks.findIndex((k, x) => !used.has(x) && (exact ? k === syn : syn.length > 3 && k.includes(syn))); if (i >= 0) { map[f] = i; used.add(i); break; } }
+  }
+  const convert = () => {
+    const col = (r, f) => map[f] != null ? r[map[f]] || '' : '';
+    const ds = rows.map(r => /^(\d{1,2})\/(\d{1,2})\//.exec(col(r, 'date'))).filter(Boolean);
+    const mdy = !ds.some(m => +m[1] > 12) && ds.some(m => +m[2] > 12);
+    const k = c => [norm(c.band), c.date, norm(c.location)].join('|'), seen = new Set(S.concerts.map(k)), ok = []; let bad = 0, dup = 0;
+    for (const r of rows) {
+      const raw = col(r, 'price'), cm = /\b(CHF|EUR|USD|GBP)\b/i.exec(raw), sym = raw.includes('€') ? 'EUR' : raw.includes('$') ? 'USD' : raw.includes('£') ? 'GBP' : '';
+      const c = cleanConcert({ band: col(r, 'band'), date: parseDate(col(r, 'date'), mdy), location: col(r, 'location'), city: col(r, 'city'), festival: col(r, 'festival'), support: col(r, 'support'), price: parsePrice(raw), currency: col(r, 'currency') || cm?.[1] || sym || 'CHF', companions: col(r, 'companions').split(/[,;/|&+]/), rating: parseRating(col(r, 'rating')), notes: col(r, 'notes') });
+      if (!c) { bad++; continue; }
+      if (seen.has(k(c))) { dup++; continue; }
+      seen.add(k(c)); ok.push(c);
+    }
+    return { ok, bad, dup };
+  };
+  let res;
+  const go2 = await ask({
+    title: 'Tabelle einlesen', wide: true,
+    html: `<p>Stimmt die Zuordnung der Spalten?</p><div class="map">${Object.entries(FIELDS).map(([f, [l]]) => `<label>${l}<select data-f="${f}"><option value="">(keine)</option>${hd.map((h, i) => `<option value="${i}"${map[f] === i ? ' selected' : ''}>${esc(h || 'Spalte ' + (i + 1))}</option>`).join('')}</select></label>`).join('')}</div><div id="pv"></div>`,
+    buttons: [{ label: 'Importieren', cls: 'pri', value: true }, { label: 'Abbrechen' }],
+    init: d => {
+      const draw = () => {
+        res = convert(); const b = $('[data-b="0"]', d); b.disabled = !res.ok.length; b.textContent = `${plural(res.ok.length, 'Konzert', 'Konzerte')} importieren`;
+        $('#pv', d).innerHTML = `<p style="margin-top:14px">${[`${res.ok.length} gültig`, res.dup && `${res.dup} schon vorhanden`, res.bad && `${res.bad} ohne Band oder gültiges Datum`].filter(Boolean).join(' · ')}</p><div class="scroll"><table><tr><th>Band</th><th>Datum</th><th>Location</th><th>Stadt</th></tr>${res.ok.slice(0, 5).map(c => `<tr><td>${esc(c.band)}</td><td>${fShort(c.date)}</td><td>${esc(c.location)}</td><td>${esc(c.city)}</td></tr>`).join('')}</table></div>`;
+      };
+      d.addEventListener('change', e => { const f = e.target.dataset.f; if (f) { e.target.value === '' ? delete map[f] : map[f] = +e.target.value; draw(); } }); draw();
+    }
+  });
+  if (!go2) return;
+  await tx(['concerts'], s => res.ok.forEach(c => s('concerts').put(c)));
+  await load(); changed(); go('#/konzerte'); render(); toast(`${plural(res.ok.length, 'Konzert', 'Konzerte')} importiert`);
+}
+
+/* ---------- Aktionen ---------- */
+const persist = () => navigator.storage?.persist?.().catch(() => {});
+const ACT = {
+  backup, import: pickFile, seed,
+  later() { sessionStorage.ktLater = '1'; render(); },
+  async view(d) { await setPref('view', d.v); drawList(); },
+  year(d) { S.year = d.y; const y = scrollY; render(); scrollTo(0, y); },
+  async pref(d) { await setPref(d.k, d.v); if (d.k === 'theme') applyTheme(); render(); },
+  cancel() { form.id ? go('#/konzert/' + encodeURIComponent(form.id)) : go('#/konzerte'); },
+  async del(d) {
+    const c = byId(d.id);
+    if (!c || !await confirmDlg('Konzert löschen?', `${c.band} vom ${fShort(c.date)} wird endgültig gelöscht.`, 'Löschen', true)) return;
+    await removeConcerts([c.id]); location.replace('#/konzerte'); toast('Konzert gelöscht');
+  },
+  async rmdemo() {
+    const ids = S.concerts.filter(c => c.demo).map(c => c.id);
+    if (!await confirmDlg('Beispieldaten entfernen?', `${plural(ids.length, 'Beispielkonzert wird', 'Beispielkonzerte werden')} gelöscht. Deine eigenen Einträge bleiben. Du kannst die Beispiele in den Einstellungen wieder laden.`, 'Entfernen', true)) return;
+    await removeConcerts(ids); render(); toast('Beispieldaten entfernt');
+  }
+};
+document.addEventListener('click', async e => {
+  const b = e.target.closest('[data-act]'); if (!b) return;
+  try { await ACT[b.dataset.act]?.(b.dataset); } catch (err) { console.error(err); toast('Das hat nicht geklappt.'); }
+});
+document.addEventListener('input', e => { if (e.target.id === 'q') { S.q = e.target.value; drawList(); } });
+addEventListener('hashchange', onHash);
+addEventListener('online', seedImages);
+addEventListener('beforeunload', e => { if (form?.dirty) e.preventDefault(); });
+bc && (bc.onmessage = async () => { await load(); applyTheme(); if (!form) render(); });
+
+(async () => {
+  try {
+    db = await dbOpen(); await load();
+  } catch (e) { console.error(e); app.innerHTML = '<div class="empty"><h2>Speicher blockiert</h2><p>Die App braucht den Browser-Speicher. Öffne sie nicht im privaten Modus.</p></div>'; return; }
+  history.scrollRestoration = 'manual';
+  applyTheme(); persist();
+  if (!S.concerts.length && !pref('seeded')) await seed(); else { render(); seedImages(); }
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(e => console.warn(e));
+})();
+</script>
+</body>
+</html>
